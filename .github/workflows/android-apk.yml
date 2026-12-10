@@ -3,6 +3,8 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
+permissions:
+  contents: write
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -23,3 +25,12 @@ jobs:
         with:
           name: blinkwing-apk
           path: android/app/build/outputs/apk/release/app-release.apk
+      - name: Publish the APK as a release in this private repo
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk blinkwing.apk
+          gh release create "build-${{ github.run_number }}" blinkwing.apk \
+            --title "Blinkwing APK (build ${{ github.run_number }})" \
+            --notes "Open this page on your Android phone, tap blinkwing.apk, then allow installs from your browser." \
+            --target "${{ github.sha }}"
